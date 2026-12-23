@@ -22,11 +22,12 @@ import subprocess
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Protocol
 
 import yaml
 
@@ -68,7 +69,7 @@ class NetFetcher:
 
     def text(self, url: str) -> str:
         req = urllib.request.Request(url, headers={"User-Agent": "course-factory"})
-        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - URLs de sources.yml
+        with urllib.request.urlopen(req, timeout=30) as resp:
             return resp.read().decode("utf-8")
 
     def json(self, url: str) -> dict:
@@ -266,7 +267,7 @@ def collect(cfg: dict, fetcher: Fetcher, root: Path, now: datetime) -> list[Find
 
 
 def run(cfg: dict, fetcher: Fetcher, gh: Gh, root: Path = ROOT, dry_run: bool = False, now: datetime | None = None) -> dict:
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     findings = collect(cfg, fetcher, root, now)
     known = gh.existing_ids()
     new = [f for f in findings if f.id not in known]

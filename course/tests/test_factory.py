@@ -1,6 +1,6 @@
 """Tests de la software factory (sin red: fetcher y gh falsos)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -8,7 +8,7 @@ import yaml
 from factory import watch
 
 ROOT = Path(__file__).resolve().parents[2]
-NOW = datetime(2026, 12, 23, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 23, tzinfo=UTC)
 
 FEED = """<?xml version="1.0"?><rss><channel>
 <item><title>Copilot hooks now support preToolUse</title><link>https://x/1</link><guid>g1</guid>
@@ -107,7 +107,7 @@ def test_run_dedupes_caps_and_dry_run(tmp_path):
     gh = FakeGh()
     result = watch.run(CFG, fetcher, gh, root=root, now=NOW)
     assert result["found"] == 3 and len(gh.created) == 2 and len(result["deferred"]) == 1
-    title, body, labels = gh.created[0]
+    _title, body, labels = gh.created[0]
     assert "<!-- factory-item: changelog:g1 -->" in body and "course-update" in labels and "lights-on" in labels
     known = {watch.MARKER_RE.findall(b)[0] for _, b, _ in gh.created}
     gh2 = FakeGh(known)
