@@ -1,0 +1,45 @@
+name: Factory watch
+
+# Software factory del curso: detecta novedades de GitHub, de Microsoft Learn y de las actions
+# que usan las soluciones, y abre issues `course-update` para que una persona decida.
+# Solo corre en el repositorio plantilla, nunca en las copias de los alumnos.
+on:
+  schedule:
+    - cron: "0 7 * * 1"          # cada lunes
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Solo mostrar qué issues se abrirían
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: factory-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Detectar novedades
+    if: ${{ github.repository == 'rfernandezdo/sdlc-agent-governance' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Run factory
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python -m factory.watch --dry-run
+          else
+            python -m factory.watch
+          fi

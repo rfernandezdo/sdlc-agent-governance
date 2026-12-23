@@ -1,0 +1,52 @@
+name: Factory assign
+
+# Carril "luz encendida": una PERSONA revisa el issue `course-update` y pone la etiqueta
+# `agent-ready`; solo entonces se asigna al Copilot cloud agent.
+# La API de asignación de Copilot no admite el GITHUB_TOKEN: hace falta un token fine-grained
+# de usuario en el secreto COPILOT_ASSIGN_TOKEN. Sin él, este workflow avisa y no hace nada.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  assign:
+    name: Asignar al agente
+    if: >-
+      ${{ github.repository == 'rfernandezdo/sdlc-agent-governance'
+      && github.event.label.name == 'agent-ready'
+      && contains(github.event.issue.labels.*.name, 'course-update') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ACTOR: ${{ github.actor }}
+    steps:
+      - name: Comprobar que quien etiqueta tiene permisos de escritura
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          perm=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
+          case "$perm" in
+            admin|maintain|write) echo "Permiso OK ($perm)" ;;
+            *) gh issue comment "$ISSUE_NUMBER" --body "Solo quien tiene permisos de escritura puede marcar \`agent-ready\`."
+               gh issue edit "$ISSUE_NUMBER" --remove-label agent-ready
+               exit 1 ;;
+          esac
+
+      - name: Asignar el issue a Copilot
+        env:
+          ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          FALLBACK_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$ASSIGN_TOKEN" ]; then
+            GH_TOKEN="$FALLBACK_TOKEN" gh issue comment "$ISSUE_NUMBER" --body "No hay secreto \`COPILOT_ASSIGN_TOKEN\`: no se puede asignar a Copilot. Asígnalo a mano desde la interfaz."
+            exit 0
+          fi
+          export GH_TOKEN="$ASSIGN_TOKEN"
+          jq -n --arg repo "$GH_REPO" '{assignees: ["copilot-swe-agent[bot]"], agent_assignment: {target_repo: $repo, base_branch: "main"}}' \
+            | gh api --method POST -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
+              "repos/$GH_REPO/issues/$ISSUE_NUMBER/assignees" --input - --silent

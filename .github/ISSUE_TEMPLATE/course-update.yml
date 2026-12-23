@@ -1,0 +1,43 @@
+name: Actualización del curso
+description: Una novedad (GitHub, Microsoft Learn, versión de una action) que puede afectar a los pasos
+labels: ["course-update", "lights-on"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Fuente (URL)
+    validations:
+      required: true
+  - type: input
+    id: steps
+    attributes:
+      label: Pasos afectados
+      description: Por ejemplo 05, 12
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Qué ha cambiado
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Criterios de aceptación
+      description: Texto, validador y solución coherentes; tests en verde.
+    validations:
+      required: true
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Plan de marcha atrás
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Seguridad
+      options:
+        - label: No requiere secretos nuevos ni ampliar permisos de workflows
+          required: true

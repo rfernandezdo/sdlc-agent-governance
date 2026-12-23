@@ -43,3 +43,16 @@ python -m venv .venv
 
 Estructura: `course/steps.yml` (orden), `course/steps/*.md` (texto de cada paso), `course/checks.py` (validadores),
 `course/solutions/NN-*/` (solución), `course/engine.py` (motor).
+
+### Software factory (mantenimiento automático)
+
+`factory/` detecta novedades que pueden dejar obsoleto el curso y abre issues `course-update`:
+changelog de GitHub (por palabras clave → pasos), módulos de Microsoft Learn (`baseline` en
+`factory/sources.yml`) y versiones mayores nuevas de las actions de `course/solutions`.
+
+- `factory-watch.yml`: cada lunes (o a mano, con `dry_run`). Máximo 5 issues por ejecución, sin duplicados.
+- `factory-assign.yml`: cuando una persona etiqueta un issue como `agent-ready`, lo asigna al Copilot cloud agent.
+  Requiere el secreto `COPILOT_ASSIGN_TOKEN` (token fine-grained de usuario) y licencia de Copilot; sin él solo avisa.
+- `AGENTS.md` y `copilot-setup-steps.yml`: instrucciones y entorno del agente.
+
+Todo está protegido para ejecutarse solo en este repositorio, no en las copias de los alumnos.

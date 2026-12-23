@@ -256,7 +256,12 @@ def test_template_tests_workflow_only_runs_in_the_template():
 def test_starter_repo_is_a_clean_slate():
     """El punto de partida del alumno no puede traer resueltos los pasos."""
     github = ROOT / ".github"
-    assert {p.name for p in (github / "workflows").iterdir()} == {"course.yml", "template-tests.yml"}
-    for forbidden in ("CODEOWNERS", "pull_request_template.md", "agents", "hooks", "mcp", "ISSUE_TEMPLATE", "copilot-instructions.md"):
+    # Los workflows factory-* y copilot-setup-steps son de mantenimiento de la plantilla (con guard
+    # de repositorio) y no resuelven ningún paso.
+    assert {p.name for p in (github / "workflows").iterdir()} == {
+        "course.yml", "template-tests.yml", "factory-watch.yml", "factory-assign.yml", "copilot-setup-steps.yml",
+    }
+    assert {p.name for p in (github / "ISSUE_TEMPLATE").iterdir()} == {"course-update.yml", "config.yml"}
+    for forbidden in ("CODEOWNERS", "pull_request_template.md", "agents", "hooks", "mcp", "copilot-instructions.md"):
         assert not (github / forbidden).exists(), forbidden
     assert not (ROOT / "docs").exists()

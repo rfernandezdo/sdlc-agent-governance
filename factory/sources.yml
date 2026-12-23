@@ -1,0 +1,38 @@
+# Configuración de la software factory del curso.
+# Detecta novedades que afectan a lo que enseña el tutorial y abre issues `course-update`.
+# Nunca modifica el contenido del curso por sí sola: una persona decide (carril "lights-on").
+
+lookback_days: 14          # novedades del changelog de los últimos N días
+max_issues_per_run: 5      # tope por ejecución; el resto se informa en el resumen del job
+
+changelog:
+  feed: https://github.blog/changelog/feed/
+  # Si el título contiene alguna de estas frases se ignora (ruido que no cambia lo que enseña el curso).
+  ignore: ["adds a detector", "detector for", "new secret patterns", "secret scanning patterns"]
+  # Frase clave (sin mayúsculas) -> pasos del curso a los que podría afectar.
+  topics:
+    - {keywords: ["copilot cloud agent", "copilot coding agent", "custom agent", "custom agents", "subagent", "handoff", "agents.md"], steps: ["05", "06"]}
+    - {keywords: ["ruleset", "rulesets", "branch protection", "required status check", "required workflows"], steps: ["13"]}
+    - {keywords: ["code owners", "codeowners"], steps: ["02", "13"]}
+    - {keywords: ["deployment protection", "environment", "environments", "required reviewers"], steps: ["04", "11"]}
+    - {keywords: ["github actions", "workflow_call", "workflow_run", "reusable workflow", "concurrency", "artifact", "artifacts"], steps: ["03", "06", "07", "10"]}
+    - {keywords: ["codeql", "code scanning", "dependency review", "secret scanning", "push protection"], steps: ["10", "13"]}
+    - {keywords: ["mcp", "model context protocol"], steps: ["12"]}
+    - {keywords: ["hooks", "pretooluse", "pre-tool"], steps: ["12"]}
+    - {keywords: ["copilot-instructions", "custom instructions", "repository instructions", "copilot memory"], steps: ["09"]}
+    - {keywords: ["pull request template", "issue forms", "issue template"], steps: ["01", "09"]}
+    - {keywords: ["audit log"], steps: ["14"]}
+
+learn:
+  catalog: https://learn.microsoft.com/api/catalog/?type=modules
+  # `baseline` = last_modified del módulo cuando se revisó el curso por última vez.
+  # Al actualizar el curso por una novedad, sube el baseline en el mismo PR.
+  modules:
+    - {uid: learn.github.design-agent-architecture-integration, baseline: "2026-10-28T17:12:00+00:00", steps: ["01", "02", "03", "04", "05"]}
+    - {uid: learn.github.multi-agent-systems-orchestration, baseline: "2026-12-21T23:29:00+00:00", steps: ["05", "06", "07", "08"]}
+    - {uid: learn.github.memory-state-evaluation, baseline: "2026-10-28T17:12:00+00:00", steps: ["09", "10"]}
+    - {uid: learn.github.governance-guardrails-operations, baseline: "2026-10-28T17:12:00+00:00", steps: ["11", "12", "13", "14"]}
+
+actions:
+  # Versiones de actions que usan las soluciones de referencia: avisa si hay una major más nueva.
+  scan: course/solutions
