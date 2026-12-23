@@ -1,0 +1,17 @@
+# Orden y metadatos de los pasos. Cada paso tiene course/steps/<id>-<slug>.md,
+# un validador course/checks.py::check_<id> y una solución en course/solutions/<id>-*/.
+steps:
+  - {id: "01", slug: plan-gate,         module: "Módulo A · Arquitectura de agentes y SDLC", title: "Plan estructurado y Plan Gate"}
+  - {id: "02", slug: codeowners,        module: "Módulo A · Arquitectura de agentes y SDLC", title: "CODEOWNERS por ruta sensible"}
+  - {id: "03", slug: outputs,           module: "Módulo A · Arquitectura de agentes y SDLC", title: "Outputs, needs y puertas por evento"}
+  - {id: "04", slug: environments,      module: "Módulo A · Arquitectura de agentes y SDLC", title: "Environment de producción y mínimo privilegio"}
+  - {id: "05", slug: agentes,           module: "Módulo B · Sistemas multi-agente y orquestación", title: "Perfiles de agente y orquestador"}
+  - {id: "06", slug: fan-out-fan-in,    module: "Módulo B · Sistemas multi-agente y orquestación", title: "Orquestación fan-out / fan-in"}
+  - {id: "07", slug: aislamiento,       module: "Módulo B · Sistemas multi-agente y orquestación", title: "Aislamiento, concurrencia y trazabilidad"}
+  - {id: "08", slug: conflictos,        module: "Módulo B · Sistemas multi-agente y orquestación", title: "Conflictos y escalado"}
+  - {id: "09", slug: memoria-estado,    module: "Módulo C · Memoria, estado y evaluación", title: "Memoria, fuentes de verdad y estado"}
+  - {id: "10", slug: evaluacion,        module: "Módulo C · Memoria, estado y evaluación", title: "Señales de evaluación y quality gates"}
+  - {id: "11", slug: autonomia-riesgo,  module: "Módulo D · Gobernanza, guardrails y operaciones", title: "Autonomía basada en riesgo"}
+  - {id: "12", slug: hooks-mcp,         module: "Módulo D · Gobernanza, guardrails y operaciones", title: "Hooks y servidores MCP acotados"}
+  - {id: "13", slug: guardrails,        module: "Módulo D · Gobernanza, guardrails y operaciones", title: "Aprobación humana y ajustes de GitHub"}
+  - {id: "14", slug: auditoria,         module: "Módulo D · Gobernanza, guardrails y operaciones", title: "Auditoría continua contra el drift"}

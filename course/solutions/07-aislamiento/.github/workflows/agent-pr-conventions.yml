@@ -1,0 +1,30 @@
+name: Agent PR conventions
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conventions:
+    name: Agent conventions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate agent branch and PR title
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$HEAD_REF" == agent/* ]]; then
+            [[ "$HEAD_REF" =~ ^agent/(dependency|refactor|security|docs)/[A-Za-z0-9._-]+$ ]] \
+              || { echo "::error::La rama debe ser agent/<rol>/<ticket>"; exit 1; }
+            [[ "$PR_TITLE" =~ ^\[agent:\ (dependency|refactor|security|docs)\]\ .+ ]] \
+              || { echo "::error::El título debe ser '[agent: <rol>] <resumen>'"; exit 1; }
+          fi

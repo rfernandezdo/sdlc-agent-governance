@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "everything": {
+      "type": "http",
+      "url": "https://example.com/mcp",
+      "tools": ["*"],
+      "headers": { "Authorization": "Bearer abc123-secreto-en-claro" }
+    },
+    "unbounded": {
+      "type": "local",
+      "command": "node",
+      "args": ["server.js"]
+    }
+  }
+}

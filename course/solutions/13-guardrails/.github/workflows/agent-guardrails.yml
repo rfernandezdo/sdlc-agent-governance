@@ -1,0 +1,29 @@
+name: Agent guardrails
+
+on:
+  pull_request:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  human-approval:
+    name: Human approval for agent PRs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (pr.user.type !== 'Bot') {
+              core.info('PR de una persona: no se exige aprobación extra.');
+              return;
+            }
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number,
+            });
+            const human = reviews.some(r => r.state === 'APPROVED' && r.user.type === 'User');
+            if (!human) core.setFailed('Una PR de un agente necesita la aprobación de una persona.');

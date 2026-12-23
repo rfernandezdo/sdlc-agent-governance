@@ -1,0 +1,24 @@
+# CODEOWNERS demo
+# Replace demo handles with real users or team slugs in a live repository.
+
+# Default owner for everything in the repository
+* @demo-maintainer
+
+# Ownership by route and file type
+/src/ @demo-backend @demo-maintainer
+/src/*.py @demo-backend
+/tests/ @demo-qa @demo-backend
+/docs/ @demo-docs
+.github/workflows/ @demo-devops @demo-maintainer
+.github/pull_request_template.md @demo-devops
+.github/ISSUE_TEMPLATE/ @demo-product @demo-docs
+*.md @demo-docs @demo-maintainer
+*.yml @demo-devops @demo-security
+*.yaml @demo-devops @demo-security
+
+# Rutas sensibles (módulo SDLC: workflows, infra y seguridad exigen expertos)
+/infra/ @demo-devops
+/security/ @demo-security
+/governance/ @demo-security @demo-devops
+.github/agents/ @demo-security @demo-devops
+/policies/ @demo-security @demo-devops

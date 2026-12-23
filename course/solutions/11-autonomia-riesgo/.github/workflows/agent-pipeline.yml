@@ -1,0 +1,42 @@
+name: Agent pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      risk:
+        description: Riesgo declarado en el plan
+        type: choice
+        options: [low, medium, high, critical]
+        default: low
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      risk: ${{ steps.read.outputs.risk }}
+    steps:
+      - name: Generate plan.json
+        env:
+          RISK: ${{ inputs.risk }}
+        run: printf '{"risk":"%s"}' "$RISK" > plan.json
+      - id: read
+        name: Read risk from plan.json
+        run: echo "risk=$(jq -r .risk plan.json)" >> "$GITHUB_OUTPUT"
+
+  apply:
+    needs: plan
+    if: ${{ needs.plan.outputs.risk != 'low' }}
+    runs-on: ubuntu-latest
+    environment: approval-required      # pausa hasta que una persona apruebe
+    steps:
+      - run: echo "Aplicando plan de riesgo ${{ needs.plan.outputs.risk }}"
+
+  apply_auto:
+    needs: plan
+    if: ${{ needs.plan.outputs.risk == 'low' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Aplicando plan de bajo riesgo automáticamente"

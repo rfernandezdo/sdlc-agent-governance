@@ -1,0 +1,16 @@
+name: Tarea para agente
+description: Define la tarea con criterios de aceptación verificables
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Criterios de aceptación
+      description: Señales verificables, no solo "CI pasa".
+    validations:
+      required: true

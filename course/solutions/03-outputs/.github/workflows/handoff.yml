@@ -1,0 +1,31 @@
+name: Handoff
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.generate_plan.outputs.plan }}
+    steps:
+      - id: generate_plan
+        run: echo "plan=actualizar dependencia" >> "$GITHUB_OUTPUT"
+
+  implement:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Plan recibido -> ${{ needs.plan.outputs.plan }}"
+
+  comment-on-pr:
+    # Solo tiene sentido en una PR; con workflow_dispatch fallaría.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR número ${{ github.event.pull_request.number }}"

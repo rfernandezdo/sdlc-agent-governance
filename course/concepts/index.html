@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentes en el SDLC: tutorial interactivo</title>
+<style>
+:root{--bg:#fff;--fg:#1d2430;--mut:#5b6678;--line:#d9dee7;--card:#f6f8fb;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--fg:#e6ebf2;--mut:#98a3b5;--line:#2a3340;--card:#171e28;--acc:#58a6ff;--ok:#3fb950;--bad:#ff7b72;--warn:#d29922;--code:#1d2531}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);display:flex;min-height:100vh}
+nav{width:250px;flex:none;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--card)}
+nav h1{font-size:15px;margin:0 0 4px}nav p{margin:0 0 12px;font-size:12px;color:var(--mut)}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:14px}
+nav a:hover,nav a.cur{background:var(--code)}nav a .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none;font-size:11px;text-align:center;line-height:12px;color:#fff}
+nav a.done .dot{background:var(--ok);border-color:var(--ok)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--ok);border-radius:3px;width:0;transition:width .3s}
+main{flex:1;max-width:860px;padding:28px 36px 90px;margin:0 auto}
+section{display:none}section.cur{display:block}
+h2{margin:0 0 4px;font-size:26px}.lead{color:var(--mut);margin:0 0 18px}
+h3{margin:22px 0 8px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.rule{border-left:4px solid var(--acc);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;margin:12px 0}
+.challenge{border:2px dashed var(--acc);border-radius:10px;padding:12px 16px;margin:18px 0}
+.challenge.done{border-color:var(--ok);border-style:solid}.challenge h4{margin:0 0 6px;color:var(--acc)}.challenge.done h4{color:var(--ok)}
+textarea,input[type=text],select{width:100%;font:14px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea{min-height:170px}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 3px}
+button{font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--acc)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:none}.grow{flex:1!important;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.stage{cursor:pointer;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.stage.sel{border-color:var(--acc)}.stage b{display:block}.stage small{color:var(--mut)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.low{color:var(--ok);border-color:var(--ok)}.pill.medium{color:var(--warn);border-color:var(--warn)}.pill.high{color:#d1590b;border-color:#d1590b}.pill.critical{color:var(--bad);border-color:var(--bad)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+pre,code{font-family:ui-monospace,Consolas,monospace;font-size:13px}pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow:auto;margin:8px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px}pre code{padding:0;background:none}
+ul.f{margin:6px 0;padding-left:20px}ul.f li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--card)}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tl span{padding:4px 10px;border-radius:6px;background:var(--code);font-size:13px}.tl span.h{background:var(--acc);color:#fff}.tl span.c{background:var(--warn);color:#fff}
+.nav2{display:flex;justify-content:space-between;margin-top:28px}
+.q{margin:14px 0}.q label{display:flex;gap:8px;align-items:flex-start;color:var(--fg);font-size:15px;margin:4px 0;cursor:pointer}
+.fb{font-size:14px;margin:4px 0 0 24px}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static}main{padding:18px}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>Agentes en el SDLC</h1>
+  <p>Tutorial interactivo · módulo de Microsoft Learn «Designing Agent Architecture and SDLC Integration»</p>
+  <div class="bar"><i id="barfill"></i></div>
+  <div id="navlinks"></div>
+  <p style="margin-top:14px"><button onclick="resetProgress()">Reiniciar progreso</button></p>
+</nav>
+<main id="main"></main>
+
+<script>
+/* Reglas y CODEOWNERS incrustados por course/concepts/build.py desde course/lib/rules.json y el CODEOWNERS de la solución 02 */
+const RULES = {"_comment": "Fuente única de reglas de gobernanza. La leen src/governance (Python) y el tutorial interactivo (se incrusta con scripts/build_tutorial.py). Modelo basado en el módulo de Microsoft Learn 'Designing Agent Architecture and SDLC Integration'.", "risk_levels": {"low": {"label": "Bajo", "autonomy": "Automerge tras checks requeridos (y reviews, si están configuradas)", "min_reviews": 0, "automerge": true, "requires_environment_approval": false, "agent_may_execute": true}, "medium": {"label": "Medio", "autonomy": "PR obligatoria + checks + al menos 1 review", "min_reviews": 1, "automerge": false, "requires_environment_approval": false, "agent_may_execute": true}, "high": {"label": "Alto", "autonomy": "CODEOWNERS + varias reviews + rulesets más estrictos", "min_reviews": 2, "automerge": false, "requires_environment_approval": false, "agent_may_execute": true}, "critical": {"label": "Crítico", "autonomy": "Aprobación de environment; el agente prepara pero no ejecuta", "min_reviews": 2, "automerge": false, "requires_environment_approval": true, "agent_may_execute": false}}, "risk_order": ["low", "medium", "high", "critical"], "default_risk": "medium", "path_rules": [{"prefix": "docs/", "risk": "low"}, {"suffix": ".md", "risk": "low"}, {"prefix": "src/", "risk": "medium"}, {"prefix": "tests/", "risk": "medium"}, {"name_prefix": "requirements", "risk": "medium"}, {"exact": "package-lock.json", "risk": "medium"}, {"prefix": "infra/", "risk": "high"}, {"prefix": "security/", "risk": "high"}, {"prefix": ".github/", "risk": "high"}, {"prefix": "governance/", "risk": "high"}, {"exact": ".mcp.json", "risk": "high"}, {"prefix": "deploy/production/", "risk": "critical"}, {"prefix": "secrets/", "risk": "critical"}, {"suffix": ".env", "risk": "critical"}], "plan_mode": {"low": "plan_plus_execution", "medium": "plan_plus_execution", "high": "plan_first", "critical": "plan_first"}, "plan_required_sections": ["Goal", "Scope", "Steps", "Success criteria", "Risks", "Rollback"], "plan_placeholders": ["tbd", "todo", "n/a", "na", "-", "...", "pendiente"], "iteration": {"max_same_check_failures": 2}, "hooks": [{"name": "block-high-risk-command", "trigger": "pre-tool-use", "blocked_tools": ["delete"], "blocked_patterns": ["rm -rf", "git push --force", "git push origin main", "drop table"], "message": "Comando de alto riesgo bloqueado por hook"}, {"name": "block-secret-write", "trigger": "pre-tool-use", "blocked_tools": [], "blocked_patterns": ["AKIA", "ghp_", "-----BEGIN PRIVATE KEY-----"], "message": "Posible secreto en la acción; usa secretos en runtime"}], "mcp": {"wildcard_tokens": ["*", "all"], "secret_key_hints": ["token", "key", "secret", "password", "authorization"], "allowed_secret_reference_prefixes": ["${", "$COPILOT_MCP_", "$env:"]}};
+const CODEOWNERS = "# CODEOWNERS demo\n# Replace demo handles with real users or team slugs in a live repository.\n\n# Default owner for everything in the repository\n* @demo-maintainer\n\n# Ownership by route and file type\n/src/ @demo-backend @demo-maintainer\n/src/*.py @demo-backend\n/tests/ @demo-qa @demo-backend\n/docs/ @demo-docs\n.github/workflows/ @demo-devops @demo-maintainer\n.github/pull_request_template.md @demo-devops\n.github/ISSUE_TEMPLATE/ @demo-product @demo-docs\n*.md @demo-docs @demo-maintainer\n*.yml @demo-devops @demo-security\n*.yaml @demo-devops @demo-security\n\n# Rutas sensibles (módulo SDLC: workflows, infra y seguridad exigen expertos)\n/infra/ @demo-devops\n/security/ @demo-security\n/governance/ @demo-security @demo-devops\n.github/agents/ @demo-security @demo-devops\n/policies/ @demo-security @demo-devops\n";
+
+/* ───────── Lógica (espejo de course/lib) ───────── */
+const ORDER = RULES.risk_order;
+const norm = p => { p = p.replace(/\\/g,'/'); while (p.startsWith('./')) p = p.slice(2); return p.replace(/^\/+/,''); };
+function ruleMatches(r,p){const n=p.split('/').pop();
+  if('prefix' in r) return p.startsWith(r.prefix); if('suffix' in r) return p.endsWith(r.suffix);
+  if('exact' in r) return p===r.exact; if('name_prefix' in r) return n.startsWith(r.name_prefix); return false;}
+function classifyPath(p){p=norm(p);const m=RULES.path_rules.filter(r=>ruleMatches(r,p)).map(r=>r.risk);
+  return m.length?m.reduce((a,b)=>ORDER.indexOf(b)>ORDER.indexOf(a)?b:a):RULES.default_risk;}
+function classifyChange(paths){return paths.map(classifyPath).reduce((a,b)=>ORDER.indexOf(b)>ORDER.indexOf(a)?b:a);}
+function parseSections(body){body=(body||'').replace(/<!--[\s\S]*?-->/g,'');const s={};let cur=null;
+  for(const line of body.split('\n')){const m=line.match(/^\s{0,3}#{2,6}\s+(.*?)\s*#*\s*$/);
+    if(m){cur=m[1].trim().toLowerCase();s[cur]=s[cur]||[];}else if(cur!==null)s[cur].push(line);}
+  const o={};for(const k in s)o[k]=s[k].join('\n').trim();return o;}
+function isPlaceholder(t){let c=t.replace(/[\s>*_`-]+/g,' ').trim().toLowerCase();c=c.replace(/^\d+[.)]\s*/,'').trim();c=c.replace(/\[[ xX]\]/g,'').trim();
+  return c===''||RULES.plan_placeholders.includes(c);}
+function checkPlan(body){const sec=parseSections(body),missing=[],empty=[];
+  for(const name of RULES.plan_required_sections){const key=name.toLowerCase();
+    const t=Object.keys(sec).find(x=>x===key||x.startsWith(key+' '));
+    if(!t)missing.push(name);else if(isPlaceholder(sec[t]))empty.push(name);}
+  return{missing,empty,ok:!missing.length&&!empty.length};}
+function ownersRegex(pattern){const anch=pattern.startsWith('/')||pattern.replace(/\/$/,'').includes('/');const isDir=pattern.endsWith('/');
+  const core=pattern.replace(/^\/+|\/+$/g,'');let body='';
+  for(let i=0;i<core.length;i++){if(core.slice(i,i+2)==='**'){body+='.*';i++;continue;}
+    const c=core[i];body+=c==='*'?'[^/]*':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+  return new RegExp((anch?'^':'^(?:.*/)?')+body+(isDir?'/.*$':'(?:/.*)?$'));}
+const OWNER_RULES=CODEOWNERS.split('\n').map(l=>l.split('#')[0].trim()).filter(Boolean).map(l=>{const [p,...o]=l.split(/\s+/);return[p,o];});
+function ownersFor(path){path=norm(path);let r=[];for(const[p,o]of OWNER_RULES)if(ownersRegex(p).test(path))r=o;return r;}
+function evaluateHook(tool,cmd){const low=(cmd||'').toLowerCase();
+  for(const h of RULES.hooks){if(h.trigger!=='pre-tool-use')continue;
+    if(h.blocked_tools.includes(tool))return{allowed:false,hook:h.name,reason:h.message};
+    for(const p of h.blocked_patterns)if(low.includes(p.toLowerCase()))return{allowed:false,hook:h.name,reason:h.message,matched:p};}
+  return{allowed:true};}
+function auditMcp(cfg){const R=RULES.mcp,out=[];const servers=cfg.mcpServers||cfg.servers||{};
+  for(const[name,s]of Object.entries(servers)){const tools=s.tools||[];
+    if(tools.some(t=>R.wildcard_tokens.includes(String(t).trim().toLowerCase())))out.push(`${name}: usa comodín en 'tools'; prefiere un subconjunto explícito`);
+    if(!tools.length)out.push(`${name}: sin lista 'tools'; define un allowlist mínimo`);
+    for(const sec of['env','headers'])for(const[k,v]of Object.entries(s[sec]||{})){
+      const sus=R.secret_key_hints.some(h=>k.toLowerCase().includes(h));const ref=R.allowed_secret_reference_prefixes.some(p=>String(v).startsWith(p));
+      if(sus&&!ref)out.push(`${name}: '${k}' parece un secreto en claro; inyéctalo en runtime`);}}
+  return out;}
+
+/* ───────── Utilidades ───────── */
+const $=(s,r=document)=>r.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill=r=>`<span class="pill ${r}">${RULES.risk_levels[r].label}</span>`;
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('sdlc-tutorial')||'[]'));}catch(e){}
+function save(){try{localStorage.setItem('sdlc-tutorial',JSON.stringify([...done]));}catch(e){}}
+function complete(id){if(done.has(id))return;done.add(id);save();const c=$('#ch-'+id);if(c){c.classList.add('done');$('h4',c).textContent='✔ Reto superado';}paintNav();}
+function resetProgress(){done=new Set();save();location.reload();}
+const challenge=(id,txt)=>`<div class="challenge ${done.has(id)?'done':''}" id="ch-${id}"><h4>${done.has(id)?'✔ Reto superado':'Reto'}</h4>${txt}</div>`;
+
+/* ───────── Secciones ───────── */
+const GOOD_PLAN=`## Plan
+
+### Goal
+Sustituir la dependencia vulnerable por una versión corregida.
+
+### Scope
+requirements.txt (y src/ solo si cambia la API).
+
+### Steps
+1. Crear la rama agent/fix-dependency
+2. Subir la versión y regenerar el lockfile
+3. Abrir la PR con enlaces a evidencias
+
+### Success criteria
+- [ ] Checks requeridos en verde
+- [ ] La alerta de seguridad queda resuelta
+
+### Risks
+Cambio menor de comportamiento; mitigado con tests.
+
+### Rollback
+Revertir el commit de la PR.`;
+
+const SECTIONS=[
+{id:'intro',title:'Introducción',render:()=>`
+<h2>Agentes que proponen, personas y políticas que aceptan</h2>
+<p class="lead">Un agente capaz no es un agente fiable. La fiabilidad sale de la arquitectura: cómo fluye el trabajo por funciones de GitHub que se pueden hacer cumplir.</p>
+<div class="rule"><b>Regla de diseño del módulo:</b> «los agentes proponen; las personas y la política aceptan». Cada acción del agente deja registro visible, se valida con señales objetivas y solo se acepta si cumple la política.</div>
+<h3>Qué vas a practicar</h3>
+<ul class="f">
+<li><b>1.</b> Mapear responsabilidades del agente a etapas del SDLC.</li>
+<li><b>2.</b> Definir un contrato de tarea: entradas, salidas y criterios de éxito.</li>
+<li><b>3.</b> Separar planificación, razonamiento y ejecución (plan-first vs plan+ejecución).</li>
+<li><b>4.</b> Gobernar la PR: plantilla, plan gate, CODEOWNERS, rulesets y environments.</li>
+<li><b>5.</b> Construir workflows fiables: outputs, contextos, triggers y autonomía por riesgo.</li>
+<li><b>6.</b> Operar agentes: evidencias, reintentos, hooks, MCP y secretos.</li>
+</ul>
+<div class="card"><b>Cómo funciona esto.</b> Cada sección tiene widgets que puedes manipular y un <i>reto</i>. Es material de apoyo del curso: la lógica de los widgets es la misma que usan los validadores y los tests (<code>course/lib/</code>), porque ambas leen <code>course/lib/rules.json</code>.
+<p class="note">Es una simulación determinista de las reglas: no invoca ningún agente ni modelo real. Los umbrales (qué ruta es de riesgo alto, cuántas reviews) son decisiones de este repo demo, no valores impuestos por GitHub.</p></div>`},
+
+{id:'map',title:'1 · Responsabilidades',render:()=>`
+<h2>1 · Mapa de responsabilidades en el SDLC</h2>
+<p class="lead">Un agente tratado como «desarrollador generalista» es difícil de razonar, limitar o auditar. Empieza acotándolo a implementación y validación.</p>
+<div class="grid" id="stages"></div>
+<div class="card" id="stageinfo"></div>
+<h3>Directrices de frontera</h3>
+<ul class="f"><li>Acota pronto el radio de impacto: limita directorios por política y propiedad.</li>
+<li>Trata los cambios de workflows e infraestructura como más arriesgados que el código de aplicación.</li>
+<li>Prefiere trabajo vía PR, incluso para automatizaciones; nada de push directo a la rama por defecto.</li></ul>
+${challenge('map',`¿Qué etapa debería estar <b>restringida por defecto</b> para un agente? <div class="row" style="margin-top:6px" id="mapq"></div><div id="mapfb" class="fb"></div>`)}`,
+ init(){
+  const S=[
+   {n:'Planificación',a:'Redactar alcance, pasos y criterios de éxito.',art:'Issues, descripción/comentarios de PR, pestaña Agents',ctl:'El plan es un artefacto revisable.'},
+   {n:'Implementación',a:'Crear rama, hacer cambios, abrir/actualizar la PR.',art:'Rama, commits, pull request',ctl:'Rama del agente + PR; CODEOWNERS por ruta.'},
+   {n:'Validación',a:'Ejecutar checks, adjuntar artefactos, iterar ante fallos.',art:'Ejecuciones de workflow, checks, artefactos',ctl:'Checks requeridos y escaneos.'},
+   {n:'Despliegue',a:'Normalmente restringido; aprobaciones para acciones sensibles.',art:'Environments y aprobaciones de despliegue',ctl:'Reviewers requeridos en el environment.'}];
+  $('#stages').innerHTML=S.map((s,i)=>`<div class="stage" data-i="${i}"><b>${s.n}</b><small>${s.art}</small></div>`).join('');
+  const show=i=>{document.querySelectorAll('.stage').forEach(e=>e.classList.toggle('sel',+e.dataset.i===i));const s=S[i];
+   $('#stageinfo').innerHTML=`<b>${s.n}</b><br><b>Responsabilidad típica:</b> ${s.a}<br><b>Artefacto principal:</b> ${s.art}<br><b>Superficie de control:</b> ${s.ctl}`;};
+  document.querySelectorAll('.stage').forEach(e=>e.onclick=()=>show(+e.dataset.i));show(1);
+  $('#mapq').innerHTML=S.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
+  document.querySelectorAll('#mapq button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===3;
+   $('#mapfb').innerHTML=ok?'<span class="ok">Correcto: el despliegue queda restringido y pasa por aprobaciones.</span>':'<span class="bad">No. Piensa en qué etapa tiene efecto directo en producción.</span>';if(ok)complete('map');});
+ }},
+
+{id:'contract',title:'2 · Contrato de tarea',render:()=>`
+<h2>2 · Entradas, salidas y criterios de éxito</h2>
+<p class="lead">Una tarea infraespecificada produce cambios que parecen plausibles pero no resuelven el problema. Define el contrato antes de ejecutar.</p>
+<div class="card">
+<label>Entradas (una por línea)</label><textarea id="c-in" style="min-height:50px"></textarea>
+<label>Rutas permitidas (prefijos, una por línea)</label><textarea id="c-paths" style="min-height:50px"></textarea>
+<label>Salidas (una por línea)</label><textarea id="c-out" style="min-height:50px"></textarea>
+<label>Criterios de éxito (una por línea)</label><textarea id="c-ok" style="min-height:70px"></textarea>
+<div class="row" style="margin-top:8px"><button id="c-vague">Cargar tarea vaga: «arregla las dependencias»</button><button id="c-good" class="pri">Cargar ejemplo del módulo</button></div>
+</div>
+<div class="card" id="c-res"></div>
+<h3>¿Se salió de alcance?</h3>
+<label>Ficheros que el agente ha modificado (uno por línea)</label><textarea id="c-changed" style="min-height:60px">requirements.txt\ninfra/main.tf</textarea>
+<div id="c-scope" class="card"></div>
+<div class="rule">«CI pasa» es necesario pero no siempre suficiente. Un criterio útil refleja la intención real: «vulnerabilidad resuelta», no «los tests pasan». Con un criterio vago el agente puede actualizar la dependencia directa y dejar la versión vulnerable alcanzable por una transitiva.</div>
+${challenge('contract','Deja el contrato sin ningún problema (por ejemplo, empieza por la tarea vaga y complétalo).')}`,
+ init(){
+  const lines=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const ciOnly=c=>{const t=c.toLowerCase();return/(ci |tests? pass|checks? pass|build pass|tests pasan|checks pasan)/.test(t+' ')&&!/(vulnerab|alert|resuelt|resolved|scope|alcance|rollback)/.test(t);};
+  function eval_(){const i=lines('#c-in'),p=lines('#c-paths'),o=lines('#c-out'),k=lines('#c-ok'),pr=[];
+   if(!i.length)pr.push('Sin entradas: no se sabe de qué alerta o issue se parte');
+   if(!p.length)pr.push('Sin límite de rutas: el radio de impacto no está acotado');
+   if(!o.length)pr.push('Sin salidas definidas (plan + PR + evidencias)');
+   if(!k.length)pr.push('Sin criterios de éxito verificables');else if(k.every(ciOnly))pr.push('Los criterios solo dicen «CI pasa»: añade la señal de intención');
+   $('#c-res').innerHTML=pr.length?`<b class="bad">${pr.length} problema(s)</b><ul class="f">${pr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<b class="ok">Contrato bien formado.</b>'+(p.length?` Riesgo máximo de las rutas permitidas: ${pill(classifyChange(p))}`:'');
+   const ch=lines('#c-changed').filter(f=>!p.some(a=>f.startsWith(a)));
+   $('#c-scope').innerHTML=!p.length?'<span class="mut">Define rutas permitidas arriba.</span>':ch.length?`<span class="bad">Fuera de alcance:</span> ${ch.map(x=>`<code>${esc(x)}</code>`).join(', ')} → la PR debería rechazarse o pedir un plan nuevo.`:'<span class="ok">Todos los cambios caen dentro del alcance permitido.</span>';
+   if(!pr.length)complete('contract');}
+  const set=(i,p,o,k)=>{$('#c-in').value=i;$('#c-paths').value=p;$('#c-out').value=o;$('#c-ok').value=k;eval_();};
+  $('#c-vague').onclick=()=>set('','','','CI pasa');
+  $('#c-good').onclick=()=>set('Alerta de seguridad o enlace a issue','src/\nrequirements','PR con plan estructurado\nChangeset acotado en rama del agente\nEnlaces a evidencias','Checks requeridos en verde (build/test/lint)\nVulnerabilidad resuelta, incluidas transitivas\nAlcance coherente con la intención: sin ficheros inesperados\nRollback o escalado registrado');
+  document.querySelectorAll('#main textarea').forEach(t=>t.oninput=eval_);$('#c-vague').click();
+ }},
+
+{id:'plan',title:'3 · Plan vs ejecución',render:()=>`
+<h2>3 · Separar planificación, razonamiento y ejecución</h2>
+<p class="lead">Si se mezclan, el revisor solo ve el diff final. La elección no es <i>si</i> se revisa (siempre se revisa) sino <i>cuándo</i> se permite generar código respecto a la validación humana.</p>
+<div class="grid">
+<div class="card"><b>Opción A · plan-first</b><div class="tl"><span class="h">Plan en PR</span><span class="h">Aprobación humana</span><span>Implementación</span><span>Checks + review</span></div>Se valida antes de escribir código. Para producción, seguridad, workflows, infra y auth.</div>
+<div class="card"><b>Opción B · plan + ejecución</b><div class="tl"><span class="h">Plan + commits</span><span>Checks + review</span><span class="c">Aprobación</span></div>Más rápido; el riesgo es código innecesario antes de validar el plan (en la propuesta, no tras el merge). Para cambios de riesgo medio/bajo y reversibles.</div></div>
+<h3>Prueba con tus rutas</h3>
+<label>Ficheros que tocará el cambio (uno por línea)</label><textarea id="p-paths" style="min-height:90px">src/app.py\ndocs/architecture.md</textarea>
+<div class="card" id="p-res"></div>
+<h3>Cómo se hace cumplir (no basta pedirlo en el prompt)</h3>
+<table><tr><th>Mecanismo</th><th>Qué hace</th></tr>
+<tr><td>Capacidad</td><td>El agente de planificación es de solo lectura: no puede modificar ficheros.</td></tr>
+<tr><td>Traspaso explícito</td><td>Solo se pasa al agente de implementación tras aprobar el plan.</td></tr>
+<tr><td>Tool gating</td><td>Planificar sin ejecutar herramientas; habilitarlas tras aceptar el plan.</td></tr>
+<tr><td>Modo plan</td><td>Genera el artefacto del plan y se detiene antes de aplicar cambios.</td></tr></table>
+<div class="rule">«Trata “no edites” como una guía; trata los allowlists de herramientas y las puertas como cumplimiento.» En este repo: <code>course/solutions/05-agentes/.github/agents/planner.agent.md</code> solo declara <code>read</code> y <code>search</code>.</div>
+${challenge('plan','Escribe una lista de ficheros para la que el modo recomendado sea <b>plan-first</b>.')}`,
+ init(){
+  const f=()=>{const ps=$('#p-paths').value.split('\n').map(s=>s.trim()).filter(Boolean);
+   if(!ps.length){$('#p-res').innerHTML='<span class="mut">Añade al menos una ruta.</span>';return;}
+   const risk=classifyChange(ps),mode=RULES.plan_mode[risk];
+   $('#p-res').innerHTML=`<table><tr><th>Ruta</th><th>Riesgo</th></tr>${ps.map(p=>`<tr><td><code>${esc(p)}</code></td><td>${pill(classifyPath(p))}</td></tr>`).join('')}</table>
+    <p><b>Riesgo del cambio:</b> ${pill(risk)} → <b>${mode==='plan_first'?'Opción A · plan-first':'Opción B · plan + ejecución'}</b></p>`;
+   if(mode==='plan_first')complete('plan');};
+  $('#p-paths').oninput=f;f();}},
+
+{id:'pr',title:'4 · Gobernanza de PR',render:()=>`
+<h2>4 · La PR como mecanismo de cumplimiento</h2>
+<p class="lead">Flujo seguro: el agente crea rama → abre PR con plan → reviews validan el enfoque → Actions ejecuta checks → todo verde y aprobado → merge.</p>
+<div class="rule">Si un agente puede saltarse los checks requeridos o fusionar sin reviews, la arquitectura pierde su protección principal. Es un fallo de diseño del flujo, no del modelo.</div>
+<h3>A · Plan gate sobre la descripción de la PR</h3>
+<p class="note">El ejemplo del módulo solo comprueba que exista el fichero de plantilla. Este repo valida el <i>contenido</i>: sección presente y no vacía (el paso 1 del curso).</p>
+<textarea id="pr-body" style="min-height:230px"></textarea>
+<div class="row" style="margin-top:6px"><button id="pr-empty">Descripción vaga</button><button id="pr-good" class="pri">Plan completo</button></div>
+<div class="card" id="pr-gate"></div>
+<h3>B · CODEOWNERS: quién revisa qué</h3>
+<label>Ficheros del cambio (uno por línea)</label><textarea id="pr-paths" style="min-height:70px">src/app.py\n.github/workflows/cd.yml\ninfra/main.tf</textarea>
+<div class="card" id="pr-owners"></div>
+<details><summary>Ver CODEOWNERS del repo</summary><pre id="pr-co"></pre></details>
+<p class="note">CODEOWNERS enruta; solo obliga si la regla «require review from Code Owners» está activa en rulesets/branch protection.</p>
+<h3>C · Simulador de merge</h3>
+<div class="row">
+<label class="row"><input type="checkbox" id="m-checks"> Checks requeridos en verde</label>
+<label class="row">Reviews aprobadas <select id="m-rev" style="width:70px"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label class="row"><input type="checkbox" id="m-env"> Environment aprobado</label></div>
+<div class="card" id="m-res"></div>
+${challenge('pr','Haz pasar el <b>plan gate</b> y consigue que la PR de las rutas de arriba sea <b>fusionable</b> en el simulador.')}`,
+ init(){
+  $('#pr-co').textContent=CODEOWNERS;
+  const g=()=>{const r=checkPlan($('#pr-body').value);
+   $('#pr-gate').innerHTML=r.ok?'<b class="ok">✔ Plan Gate verde.</b>':`<b class="bad">✘ Plan Gate rojo.</b><ul class="f">${r.missing.length?`<li>Secciones ausentes: ${r.missing.join(', ')}</li>`:''}${r.empty.length?`<li>Vacías o con relleno: ${r.empty.join(', ')}</li>`:''}</ul>`;
+   m();};
+  const o=()=>{const ps=$('#pr-paths').value.split('\n').map(s=>s.trim()).filter(Boolean);
+   $('#pr-owners').innerHTML=ps.length?`<table><tr><th>Ruta</th><th>Riesgo</th><th>Owners</th></tr>${ps.map(p=>`<tr><td><code>${esc(p)}</code></td><td>${pill(classifyPath(p))}</td><td>${ownersFor(p).join(' ')||'<span class="mut">—</span>'}</td></tr>`).join('')}</table>`:'';m();};
+  const m=()=>{const ps=$('#pr-paths').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!ps.length){$('#m-res').innerHTML='';return;}
+   const risk=classifyChange(ps),L=RULES.risk_levels[risk],rev=+$('#m-rev').value,bl=[],plan=checkPlan($('#pr-body').value);
+   if(!plan.ok)bl.push('Plan Gate en rojo');if(!$('#m-checks').checked)bl.push('Checks requeridos sin pasar');
+   if(rev<L.min_reviews)bl.push(`Reviews insuficientes: ${rev}/${L.min_reviews}`);
+   if(L.requires_environment_approval&&!$('#m-env').checked)bl.push('Falta aprobación del environment: el agente prepara, no ejecuta');
+   $('#m-res').innerHTML=`Riesgo ${pill(risk)} · ${L.autonomy}<br>`+(bl.length?`<b class="bad">No fusionable</b><ul class="f">${bl.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<b class="ok">✔ Fusionable</b>${L.automerge?' · apta para automerge':''}`);
+   if(!bl.length)complete('pr');};
+  $('#pr-body').oninput=g;$('#pr-paths').oninput=o;['m-checks','m-rev','m-env'].forEach(i=>$('#'+i).onchange=m);
+  $('#pr-empty').onclick=()=>{$('#pr-body').value='Arreglo rápido de la dependencia.';g();};
+  $('#pr-good').onclick=()=>{$('#pr-body').value=GOOD_PLAN;g();};
+  $('#pr-empty').click();o();}},
+
+{id:'wf',title:'5 · Workflows fiables',render:()=>`
+<h2>5 · Workflows fiables: autonomía por riesgo, outputs y triggers</h2>
+<p class="lead">La autonomía se diseña, no se supone.</p>
+<h3>Autonomía por riesgo</h3>
+<table><tr><th>Riesgo</th><th>Rutas de ejemplo (este repo)</th><th>Diseño de autonomía</th></tr>
+${RULES.risk_order.map(r=>`<tr><td>${pill(r)}</td><td>${RULES.path_rules.filter(x=>x.risk===r).map(x=>`<code>${esc(x.prefix||x.suffix||x.exact||x.name_prefix+'*')}</code>`).join(' ')}</td><td>${RULES.risk_levels[r].autonomy}</td></tr>`).join('')}</table>
+<p class="note">Cuando una ruta casa con varias reglas gana la de mayor riesgo: <code>.github/pull_request_template.md</code> es <code>.md</code> (bajo) pero también <code>.github/</code> (alto), y manda el alto.</p>
+<h3>Outputs: el contrato entre jobs</h3>
+<p>El valor nace en un <i>step</i> (<code>$GITHUB_OUTPUT</code>), sube a <i>job outputs</i> y lo lee otro job con <code>needs</code>. Si no lo declaras en <code>outputs:</code>, el job siguiente recibe vacío.</p>
+<div class="row"><div class="grow"><label>Valor que genera el step</label><input type="text" id="o-val" value="actualizar flask a 3.0.3"></div>
+<label class="row" style="margin-top:20px"><input type="checkbox" id="o-decl" checked> Declarar <code>outputs:</code> en el job</label>
+<label class="row" style="margin-top:20px"><input type="checkbox" id="o-needs" checked> Usar <code>needs: plan</code></label></div>
+<pre id="o-yaml"></pre><div class="card" id="o-res"></div>
+<h3>Contextos y puertas defensivas por evento</h3>
+<p>Un workflow pensado para PR también puede dispararse por <code>push</code>, <code>workflow_dispatch</code> o <code>schedule</code>, donde los pasos específicos de PR fallan. Guarda el job con <code>if: github.event_name == 'pull_request'</code>.</p>
+<div class="row"><label class="row">Evento <select id="e-ev" style="width:190px"><option>pull_request</option><option>workflow_dispatch</option><option>schedule</option></select></label>
+<label class="row"><input type="checkbox" id="e-guard"> Job con puerta <code>if</code></label></div>
+<div class="card" id="e-res"></div>
+<p class="note">Contextos: <code>github.*</code> (qué disparó la ejecución), <code>vars.*</code> (configuración central) y <code>env.*</code> (variables del job; no sustituyen a outputs para datos estructurados).</p>
+${challenge('wf','Prueba los <b>tres eventos</b> sin puerta (para ver cuál falla) y luego con puerta.')}`,
+ init(){
+  const o=()=>{const v=$('#o-val').value,d=$('#o-decl').checked,n=$('#o-needs').checked;
+   $('#o-yaml').textContent=`jobs:\n  plan:\n    runs-on: ubuntu-latest\n${d?'    outputs:\n      plan: ${{ steps.generate_plan.outputs.plan }}\n':''}    steps:\n      - id: generate_plan\n        run: echo "plan=${v}" >> "$GITHUB_OUTPUT"\n  implement:\n${n?'    needs: plan\n':''}    runs-on: ubuntu-latest\n    steps:\n      - run: echo "Plan: \${{ needs.plan.outputs.plan }}"`;
+   $('#o-res').innerHTML=!n?'<span class="bad">Sin <code>needs</code>, el job <code>implement</code> corre en paralelo y <code>needs.plan</code> no existe: el plan no está disponible.</span>':!d?'<span class="bad">El step escribe el output, pero el job no lo expone: <code>implement</code> recibe cadena vacía.</span>':`<span class="ok">implement imprime:</span> <code>Plan: ${esc(v)}</code>`;};
+  ['o-val','o-decl','o-needs'].forEach(i=>$('#'+i).oninput=o);o();
+  const tried={};
+  const e=()=>{const ev=$('#e-ev').value,g=$('#e-guard').checked;
+   const runs=g?ev==='pull_request':true,fails=runs&&ev!=='pull_request';
+   tried[g?'g':'n'+ev]=1;
+   $('#e-res').innerHTML=`<code>github.event_name</code> = <b>${ev}</b><br>`+(!runs?'<span class="ok">Job omitido por la puerta: no hay fallo.</span>':fails?'<span class="bad">El job corre y falla: <code>github.event.pull_request</code> es nulo fuera de una PR.</span>':'<span class="ok">Job ejecutado con normalidad.</span>');
+   if(['npull_request','nworkflow_dispatch','nschedule'].every(k=>tried[k])&&tried.g)complete('wf');};
+  $('#e-ev').onchange=e;$('#e-guard').onchange=e;e();}},
+
+{id:'ops',title:'6 · Operar agentes',render:()=>`
+<h2>6 · Observabilidad, herramientas, MCP, secretos y hooks</h2>
+<p class="lead">La fiabilidad asume fallos. Y la evidencia debe poder rastrearse a una ejecución y un commit concretos.</p>
+<h3>A · Evidencia mínima</h3>
+<ul class="f"><li>Plan estructurado en la descripción de la PR.</li><li>Historial acotado de PR y commits.</li><li>Enlaces a ejecuciones de los checks requeridos.</li><li>Artefactos subidos (logs, informes) con <code>actions/upload-artifact</code>: sin commitear ficheros generados.</li><li>Resultados de review.</li></ul>
+<p class="note">En el paso 10 del curso, <code>ci.yml</code> sube <code>results/junit.xml</code> como <code>test-results</code>.</p>
+<h3>B · Iteración segura</h3>
+<p>Si un check requerido falla, el agente puede revisar la rama y reintentar. <b>Si el mismo check falla dos veces, se escala</b> a una persona (evita bucles infinitos).</p>
+<div class="row"><select id="i-check" style="width:140px"><option>lint</option><option>test</option><option>build</option></select><button id="i-fail" class="pri">Simular fallo</button><button id="i-ok">Simular éxito</button><button id="i-reset">Reiniciar</button></div>
+<div class="card" id="i-res"><span class="mut">Sin fallos todavía.</span></div>
+<h3>C · Hooks (puntos de control independientes del modelo)</h3>
+<p>Un hook <code>pre-tool-use</code> inspecciona la acción antes de ejecutarla y la bloquea si coincide con un patrón. Garantiza reglas «siempre». Reglas de este repo (<code>course/lib/rules.json</code>):</p>
+<div class="row"><select id="h-tool" style="width:120px"><option>shell</option><option>edit</option><option>delete</option></select><input class="grow" type="text" id="h-cmd" value="pytest -q"></div>
+<div class="card" id="h-res"></div>
+<p class="note">El JSON de hook del módulo es un ejemplo simplificado, no el esquema exacto de Copilot. Aquí es un formato declarativo propio para poder testearlo.</p>
+<h3>D · Auditor de configuración MCP</h3>
+<p>Añadir o ampliar herramientas MCP aumenta el radio de impacto: trátalo como una dependencia de riesgo alto. Tokens inyectados en runtime, subconjunto estrecho de herramientas.</p>
+<textarea id="x-json" style="min-height:190px"></textarea>
+<div class="row" style="margin-top:6px"><button id="x-bad">Config peligrosa</button><button id="x-good" class="pri">Config corregida</button></div>
+<div class="card" id="x-res"></div>
+<h3>E · Secretos y mínimo privilegio</h3>
+<ul class="f"><li>Nunca en ficheros de instrucciones, config commiteada ni YAML en claro.</li><li>El entorno del agente tiene su propia frontera de secretos: no hereda automáticamente los secretos de CI del repo.</li><li>Despliega configuración sensible desde una referencia explícita (commit o tag), no «lo último de la rama».</li></ul>
+<pre>permissions:\n  contents: read\n  pull-requests: write</pre>
+<h3>F · Tres fronteras de un perfil de agente</h3>
+<table><tr><th>Frontera</th><th>Pregunta</th><th>En este repo</th></tr>
+<tr><td>Capacidad</td><td>¿Qué herramientas puede usar? (allowlists)</td><td><code>planner</code> y <code>reviewer</code>: solo <code>read, search</code></td></tr>
+<tr><td>Visibilidad</td><td>¿Se puede elegir en la UI interactiva?</td><td>Configurable en el perfil del agente</td></tr>
+<tr><td>Delegación</td><td>¿A qué subagentes puede invocar?</td><td><code>implementer</code> solo actúa sobre plan aprobado</td></tr></table>
+${challenge('ops','Provoca una <b>escalada</b> (mismo check dos veces) <b>y</b> un <b>bloqueo de hook</b>, y audita la config MCP peligrosa.')}`,
+ init(){
+  const flags={};const chk=()=>{if(flags.esc&&flags.hook&&flags.mcp)complete('ops');};
+  let pol={},att=[];
+  const show=r=>{$('#i-res').innerHTML=r.action==='retry'?`<b class="warn">Reintento permitido</b> · ${r.check}: ${r.n} fallo(s). El agente puede corregir la rama y volver a ejecutar.`:
+   `<b class="bad">Escalar a una persona</b> · ${r.check} falló ${r.n} veces.<pre>${esc(JSON.stringify({what_failed:r.check,what_was_attempted:att,evidence:'enlace a la ejecución del workflow',suggested_next_step:`Revisión humana de '${r.check}' antes de otro intento`},null,2))}</pre>`;};
+  $('#i-fail').onclick=()=>{const c=$('#i-check').value;pol[c]=(pol[c]||0)+1;att.push(`${c}: intento ${pol[c]}`);
+   const esc_=pol[c]>=RULES.iteration.max_same_check_failures;show({action:esc_?'escalate':'retry',check:c,n:pol[c]});if(esc_){flags.esc=1;chk();}};
+  $('#i-ok').onclick=()=>{delete pol[$('#i-check').value];$('#i-res').innerHTML='<span class="ok">Check en verde: el contador de ese check se reinicia.</span>';};
+  $('#i-reset').onclick=()=>{pol={};att=[];$('#i-res').innerHTML='<span class="mut">Sin fallos todavía.</span>';};
+  const h=()=>{const r=evaluateHook($('#h-tool').value,$('#h-cmd').value);
+   $('#h-res').innerHTML=r.allowed?'<b class="ok">Permitido.</b> Ningún hook coincide.':`<b class="bad">Bloqueado</b> por <code>${r.hook}</code>: ${r.reason}${r.matched?` (coincide con <code>${esc(r.matched)}</code>)`:''}`;
+   if(!r.allowed){flags.hook=1;chk();}};
+  ['h-tool','h-cmd'].forEach(i=>$('#'+i).oninput=h);h();
+  const BAD=`{\n  "mcpServers": {\n    "everything": {\n      "type": "http",\n      "url": "https://example.com/mcp",\n      "tools": ["*"],\n      "headers": { "Authorization": "Bearer abc123-secreto-en-claro" }\n    },\n    "unbounded": { "type": "local", "command": "node", "args": ["server.js"] }\n  }\n}`;
+  const GOOD=`{\n  "mcpServers": {\n    "docs": {\n      "type": "http",\n      "url": "https://example.com/mcp",\n      "tools": ["search_docs", "get_page"],\n      "headers": { "Authorization": "$COPILOT_MCP_DOCS_TOKEN" }\n    }\n  }\n}`;
+  const x=()=>{let f;try{f=auditMcp(JSON.parse($('#x-json').value));}catch(e){$('#x-res').innerHTML=`<span class="bad">JSON no válido: ${esc(e.message)}</span>`;return;}
+   $('#x-res').innerHTML=f.length?`<b class="bad">${f.length} hallazgo(s)</b><ul class="f">${f.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<b class="ok">Sin hallazgos.</b>';
+   if(f.length>=3){flags.mcp=1;chk();}};
+  $('#x-json').oninput=x;$('#x-bad').onclick=()=>{$('#x-json').value=BAD;x();};$('#x-good').onclick=()=>{$('#x-json').value=GOOD;x();};$('#x-good').click();}},
+
+{id:'quiz',title:'7 · Knowledge check',render:()=>`
+<h2>7 · Comprueba lo aprendido</h2>
+<p class="lead">Las cinco preguntas del módulo. La página oficial no marca las respuestas correctas; las de aquí se infieren del contenido del módulo.</p>
+<div id="quiz"></div><div class="card" id="qscore"></div>`,
+ init(){
+  const Q=[
+   ['¿Cuál es la forma más fiable de evitar que se fusione ejecución sin plan?',['Pedir al agente que sea cuidadoso.','Exigir solo una plantilla de plan.','Hacer del plan gate un check requerido y exigir reviews de PR.','Permitir push directo pero exigir tests.'],2,'Solo lo que se hace cumplir (check requerido + reviews) es fiable; las instrucciones y las plantillas por sí solas se pueden ignorar.'],
+   ['¿Qué función de GitHub enruta reviews según las rutas modificadas?',['Issues','CODEOWNERS','Artefactos de Actions','Releases'],1,'CODEOWNERS asigna propietarios por ruta; para obligar hace falta además la regla de review requerida.'],
+   ['En una arquitectura plan–actuar–evaluar, ¿dónde debe vivir la evidencia de evaluación?',['Solo en los logs privados del agente','Solo en comentarios de PR','En artefactos nativos de GitHub: ejecuciones, checks y artefactos subidos','En un documento externo'],2,'La evidencia debe ser rastreable a una ejecución y un commit concretos.'],
+   ['¿Qué diseño expresa mejor la autonomía basada en riesgo para despliegues a producción?',['Que el agente despliegue si pasan los tests','Environments de GitHub con reviewers requeridos para producción','Permitir push directo a main','Desactivar aprobaciones de workflows'],1,'El agente prepara; la aprobación del environment decide la ejecución.'],
+   ['¿Cuál es un antipatrón de arquitectura de agentes?',['Criterios de éxito claros','Checks requeridos','Mezclar planificación y ejecución sin un plan inspeccionable','Subir artefactos'],2,'Sin plan inspeccionable el revisor solo ve el diff final.']];
+  const ans={};
+  $('#quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<div class="fb" id="fb${i}"></div></div>`).join('');
+  document.querySelectorAll('#quiz input').forEach(inp=>inp.onchange=()=>{const i=+inp.name.slice(1),j=+inp.value;ans[i]=j===Q[i][2];
+   $('#fb'+i).innerHTML=ans[i]?`<span class="ok">Correcto.</span> ${Q[i][3]}`:`<span class="bad">No.</span> Pista: ${Q[i][3]}`;
+   const n=Object.values(ans).filter(Boolean).length;$('#qscore').innerHTML=`Aciertos: <b>${n}/${Q.length}</b>`;if(n===Q.length)complete('quiz');});
+  $('#qscore').innerHTML='Aciertos: <b>0/5</b>';}},
+
+{id:'end',title:'Resumen',render:()=>`
+<h2>Resumen y siguiente paso</h2>
+<p class="lead">Las PR, los checks requeridos, CODEOWNERS y las protecciones de environment hacen que cada cambio de un agente pase por señales automáticas y revisión humana.</p>
+<ul class="f"><li>Responsabilidades mapeadas a etapas del SDLC con ámbitos acotados.</li><li>Entradas, salidas y criterios de éxito comprobables.</li><li>Planificación separada de ejecución, con puerta de plan.</li><li>Controles de PR: plantilla, checks, CODEOWNERS, rulesets y environments.</li><li>Workflows fiables: outputs, contextos y triggers seguros.</li><li>Operación: evidencias, gobierno de herramientas, MCP, secretos, hooks y reintentos acotados.</li></ul>
+<div class="card"><b>Tu progreso:</b> <span id="sum"></span></div>
+<h3>Pruébalo en el repo demo</h3>
+<pre>python -m pytest -q tests course/tests   # cada validador del curso falla antes y pasa tras su solución
+python -m course.lib.demo                  # demo de consola de 5 minutos de la librería de reglas</pre>
+<h3>Límites que conviene conocer</h3>
+<ul class="f"><li>El plan gate valida estructura y contenido no vacío, no la <i>calidad</i> del plan: sigue haciendo falta una persona que lo apruebe.</li><li>Una plantilla con el texto guía sin tocar pasa el gate; el contenido lo juzga la review.</li><li>Los umbrales de riesgo son una decisión de este repo.</li><li>Rulesets, branch protection y environments se configuran en GitHub (requieren permisos de administración); el repo solo aporta los checks y la documentación.</li><li>El módulo cubre controles a nivel de repositorio; los controles de entorno (p. ej. firewall del agente en la nube) son complementarios.</li></ul>
+<p class="note">Fuente: <a href="https://learn.microsoft.com/en-us/training/modules/design-agent-architecture-integration/" target="_blank" rel="noopener">Microsoft Learn · Designing Agent Architecture and SDLC Integration</a></p>`,
+ init(){$('#sum').textContent=`${[...done].length} de ${SECTIONS.filter(s=>['map','contract','plan','pr','wf','ops','quiz'].includes(s.id)).length} retos superados.`;}}
+];
+
+/* ───────── Navegación ───────── */
+const CHALLENGES=['map','contract','plan','pr','wf','ops','quiz'];
+let cur=0;
+function paintNav(){$('#navlinks').innerHTML=SECTIONS.map((s,i)=>`<a href="#${s.id}" class="${i===cur?'cur':''} ${done.has(s.id)?'done':''}" data-i="${i}"><span class="dot">${done.has(s.id)?'✓':''}</span>${s.title}</a>`).join('');
+  $('#barfill').style.width=(CHALLENGES.filter(c=>done.has(c)).length/CHALLENGES.length*100)+'%';
+  document.querySelectorAll('#navlinks a').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.i);});}
+function go(i){cur=i;const s=SECTIONS[i];location.hash=s.id;
+  $('#main').innerHTML=`<section class="cur">${s.render()}<div class="nav2"><button ${i?'':'disabled'} onclick="go(${i-1})">← Anterior</button><button class="pri" ${i<SECTIONS.length-1?'':'disabled'} onclick="go(${i+1})">Siguiente →</button></div></section>`;
+  if(s.init)s.init();paintNav();window.scrollTo(0,0);}
+const start=SECTIONS.findIndex(s=>'#'+s.id===location.hash);go(start>=0?start:0);
+</script>
+</body>
+</html>

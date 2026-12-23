@@ -1,0 +1,46 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Promote the current revision to production
+        required: false
+        default: "false"
+        type: boolean
+  schedule:
+    - cron: "0 6 * * 1-5"
+
+# Un workflow llamado no puede tener más permisos que quien lo llama:
+# reusable-deploy.yml pide `deployments: write`, así que debe concederse aquí.
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy_staging:
+    name: Deploy staging
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment_name: staging
+      deploy_branch: main
+      artifact_name: sdlc-agent-governance
+      wait_timer_minutes: 0
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+
+  deploy_production:
+    name: Deploy production
+    needs: deploy_staging
+    if: github.event_name != 'schedule' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_production == true))
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment_name: production
+      deploy_branch: main
+      artifact_name: sdlc-agent-governance
+      wait_timer_minutes: 15
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "docs": {
+      "type": "http",
+      "url": "https://example.com/mcp",
+      "tools": ["search_docs", "get_page"],
+      "headers": { "Authorization": "$COPILOT_MCP_DOCS_TOKEN" }
+    }
+  }
+}

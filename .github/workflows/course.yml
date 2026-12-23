@@ -1,0 +1,32 @@
+name: Curso
+
+# Motor del curso: en cada push a main valida el paso actual y, si se cumple,
+# publica el siguiente en el issue del curso. No se ejecuta en el repo plantilla.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: course
+  cancel-in-progress: false
+
+jobs:
+  course:
+    name: Comprobar el paso actual
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python -m course.engine check

@@ -1,0 +1,30 @@
+name: Governance audit
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"        # cada lunes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect workflow permissions
+        run: |
+          mkdir -p out
+          : > out/report.txt
+          for f in .github/workflows/*.yml; do
+            if ! grep -q "^permissions:" "$f"; then
+              echo "SIN permissions explícitos: $f" >> out/report.txt
+            fi
+          done
+          cat out/report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: out/report.txt
+          retention-days: 30

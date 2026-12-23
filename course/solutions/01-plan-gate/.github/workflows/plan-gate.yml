@@ -1,0 +1,28 @@
+name: Plan Gate
+
+# Sin filtro `paths`: es un check requerido y debe reportar en TODAS las PR.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  require-plan:
+    name: Require plan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate plan sections in the PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          missing=0
+          for section in "Goal" "Scope" "Steps" "Success criteria" "Risks" "Rollback"; do
+            if ! printf '%s\n' "$PR_BODY" | grep -Eiq "^#{2,6}[[:space:]]+${section}"; then
+              echo "::error::Falta la sección '${section}' en el plan de la PR"
+              missing=1
+            fi
+          done
+          exit $missing

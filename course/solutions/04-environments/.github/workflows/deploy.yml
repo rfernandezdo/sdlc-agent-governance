@@ -1,0 +1,20 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false   # en producción se encola; no se cancela un despliegue en curso
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production        # el job se pausa hasta que un reviewer lo apruebe
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Desplegando a producción"

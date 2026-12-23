@@ -1,0 +1,47 @@
+name: Multi-agent orchestration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: multiagent-${{ github.ref }}   # sin solapes por rama
+  cancel-in-progress: false
+
+jobs:
+  spec_analyzer:
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p out && echo '{"agent":"spec_analyzer","scope":"src/"}' > out/spec.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spec
+          path: out/spec.json
+          retention-days: 7
+
+  risk_reviewer:
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p out && echo '{"agent":"risk_reviewer","risk":"medium"}' > out/risk.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: risk
+          path: out/risk.json
+          retention-days: 7
+
+  plan_merger:                 # fan-in: espera a los dos
+    needs: [spec_analyzer, risk_reviewer]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+          merge-multiple: true
+      - run: jq -s '.' in/*.json > plan.json && cat plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: merged-plan
+          path: plan.json
+          retention-days: 7

@@ -1,0 +1,23 @@
+name: Merge validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  merge-with-main:
+    name: Merge validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate merge with main
+        run: |
+          git config user.email "ci@example.com"
+          git config user.name "ci"
+          git fetch origin main
+          git merge --no-commit origin/main

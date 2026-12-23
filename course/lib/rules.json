@@ -1,0 +1,87 @@
+{
+  "_comment": "Fuente única de reglas de gobernanza. La leen src/governance (Python) y el tutorial interactivo (se incrusta con scripts/build_tutorial.py). Modelo basado en el módulo de Microsoft Learn 'Designing Agent Architecture and SDLC Integration'.",
+  "risk_levels": {
+    "low": {
+      "label": "Bajo",
+      "autonomy": "Automerge tras checks requeridos (y reviews, si están configuradas)",
+      "min_reviews": 0,
+      "automerge": true,
+      "requires_environment_approval": false,
+      "agent_may_execute": true
+    },
+    "medium": {
+      "label": "Medio",
+      "autonomy": "PR obligatoria + checks + al menos 1 review",
+      "min_reviews": 1,
+      "automerge": false,
+      "requires_environment_approval": false,
+      "agent_may_execute": true
+    },
+    "high": {
+      "label": "Alto",
+      "autonomy": "CODEOWNERS + varias reviews + rulesets más estrictos",
+      "min_reviews": 2,
+      "automerge": false,
+      "requires_environment_approval": false,
+      "agent_may_execute": true
+    },
+    "critical": {
+      "label": "Crítico",
+      "autonomy": "Aprobación de environment; el agente prepara pero no ejecuta",
+      "min_reviews": 2,
+      "automerge": false,
+      "requires_environment_approval": true,
+      "agent_may_execute": false
+    }
+  },
+  "risk_order": ["low", "medium", "high", "critical"],
+  "default_risk": "medium",
+  "path_rules": [
+    {"prefix": "docs/", "risk": "low"},
+    {"suffix": ".md", "risk": "low"},
+    {"prefix": "src/", "risk": "medium"},
+    {"prefix": "tests/", "risk": "medium"},
+    {"name_prefix": "requirements", "risk": "medium"},
+    {"exact": "package-lock.json", "risk": "medium"},
+    {"prefix": "infra/", "risk": "high"},
+    {"prefix": "security/", "risk": "high"},
+    {"prefix": ".github/", "risk": "high"},
+    {"prefix": "governance/", "risk": "high"},
+    {"exact": ".mcp.json", "risk": "high"},
+    {"prefix": "deploy/production/", "risk": "critical"},
+    {"prefix": "secrets/", "risk": "critical"},
+    {"suffix": ".env", "risk": "critical"}
+  ],
+  "plan_mode": {
+    "low": "plan_plus_execution",
+    "medium": "plan_plus_execution",
+    "high": "plan_first",
+    "critical": "plan_first"
+  },
+  "plan_required_sections": ["Goal", "Scope", "Steps", "Success criteria", "Risks", "Rollback"],
+  "plan_placeholders": ["tbd", "todo", "n/a", "na", "-", "...", "pendiente"],
+  "iteration": {
+    "max_same_check_failures": 2
+  },
+  "hooks": [
+    {
+      "name": "block-high-risk-command",
+      "trigger": "pre-tool-use",
+      "blocked_tools": ["delete"],
+      "blocked_patterns": ["rm -rf", "git push --force", "git push origin main", "drop table"],
+      "message": "Comando de alto riesgo bloqueado por hook"
+    },
+    {
+      "name": "block-secret-write",
+      "trigger": "pre-tool-use",
+      "blocked_tools": [],
+      "blocked_patterns": ["AKIA", "ghp_", "-----BEGIN PRIVATE KEY-----"],
+      "message": "Posible secreto en la acción; usa secretos en runtime"
+    }
+  ],
+  "mcp": {
+    "wildcard_tokens": ["*", "all"],
+    "secret_key_hints": ["token", "key", "secret", "password", "authorization"],
+    "allowed_secret_reference_prefixes": ["${", "$COPILOT_MCP_", "$env:"]
+  }
+}
